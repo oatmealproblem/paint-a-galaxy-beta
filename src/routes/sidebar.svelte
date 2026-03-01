@@ -2,46 +2,84 @@
 	import { Icons } from '$lib/components/icons';
 	import { Steps } from '@skeletonlabs/skeleton-svelte';
 	import type { Step } from '$lib/models/step';
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import Generate from './steps/generate.svelte';
 	import Paint from './steps/paint.svelte';
 	import Tweak from './steps/tweak.svelte';
 	import { get_editor } from '$lib/editor.svelte';
-	import { tools } from '$lib/models/tool';
+	import { tool_pairs } from '$lib/models/tool';
 	import { generate_stellaris_galaxy } from '$lib/generate_galaxy_txt';
 
-	const steps: { id: Step; name: string; content: Component }[] = [
-		{ id: 'paint', name: 'Paint', content: Paint },
-		{ id: 'generate', name: 'Generate', content: Generate },
-		{ id: 'tweak', name: 'Tweak', content: Tweak },
+	const steps: {
+		id: Step;
+		name: string;
+		description: string | Snippet;
+		content: Component;
+	}[] = [
+		{
+			id: 'paint',
+			name: 'Paint',
+			content: Paint,
+			description:
+				"Paint the general shapes were you want stars to spawn. The brighter you paint, the more stars will spawn there. When you're ready, click Next.",
+		},
+		{
+			id: 'generate',
+			name: 'Generate',
+			content: Generate,
+			description:
+				"Randomize the galaxy according to your painting. Optionally play with the settings and regenerate. When you're satisfied, click Next.",
+		},
+		{
+			id: 'tweak',
+			name: 'Tweak',
+			content: Tweak,
+			description: tweak_description,
+		},
 	];
 
-	const editor = $derived(get_editor()());
+	const editor = get_editor();
 
 	function handle_download() {
-		const galaxy_txt = generate_stellaris_galaxy(editor.project);
+		const galaxy_txt = generate_stellaris_galaxy(editor().project);
 		const blob = new Blob([galaxy_txt], { type: 'text/plain' });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement('a');
 		a.href = url;
-		a.download = `${editor.project.name}.txt`;
+		a.download = `${editor().project.name}.txt`;
 		a.click();
 		URL.revokeObjectURL(url);
 	}
 </script>
 
-<aside class="w-96 p-4 flex-none">
+{#snippet tweak_description()}
+	Edit specific stars, hyperlanes, and more. When you're done, click Download
+	and follow the instructions on <a
+		class="anchor text-primary-700-300"
+		target="_blank"
+		href="https://steamcommunity.com/sharedfiles/filedetails/?id=3532904115"
+	>
+		the Workshop page.
+	</a>
+{/snippet}
+
+<aside class="w-96 p-4 flex-none overflow-auto">
 	<Steps
 		class="flex flex-col h-full"
 		count={steps.length}
-		step={steps.findIndex((step) => step.id === editor?.step)}
+		step={steps.findIndex((step) => step.id === editor()?.step)}
 		onStepChange={(details) => {
 			const step = steps[details.step]?.id;
 			if (step) {
-				editor.step = step;
+				editor().step = step;
 				// select first tool for step
-				const tool = Object.values(tools).find((tool) => tool.step === step);
-				if (tool) editor.tool_id = tool.id;
+				const tool_pair = Object.values(tool_pairs).find(
+					(pair) => pair.step === step,
+				);
+				if (tool_pair) {
+					editor().primary_tool_id = tool_pair.primary.id;
+					editor().secondary_tool_id = tool_pair.secondary.id;
+				}
 			}
 		}}
 	>
@@ -49,11 +87,17 @@
 			{#each steps as step, i (step.id)}
 				<Steps.Item index={i}>
 					<Steps.Trigger>
-						<Steps.Indicator>{i + 1}</Steps.Indicator>
+						<Steps.Indicator
+							class="border-surface-300-700 data-complete:border-primary-500 data-current:border-primary-500 data-current:border-2"
+						>
+							{i + 1}
+						</Steps.Indicator>
 						{step.name}
 					</Steps.Trigger>
 					{#if i < steps.length - 1}
-						<Steps.Separator />
+						<Steps.Separator
+							class="border-surface-300-700 data-complete:border-primary-500 data-complete:border-1"
+						/>
 					{/if}
 				</Steps.Item>
 			{/each}
@@ -61,6 +105,9 @@
 
 		{#each steps as step, i (step.id)}
 			<Steps.Content index={i} class="grow flex flex-col gap-4">
+				<p class="text-sm text-surface-900-100">
+					{#if typeof step.description === 'string'}{step.description}{:else}{@render step.description()}{/if}
+				</p>
 				<step.content />
 			</Steps.Content>
 		{/each}

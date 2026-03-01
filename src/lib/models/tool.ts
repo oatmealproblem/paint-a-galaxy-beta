@@ -2,6 +2,7 @@ import { Schema, Record } from 'effect';
 import type { Step } from './step';
 import type { Coordinate } from './coordinate';
 import { CANVAS_BACKGROUND } from '$lib/constants';
+import type { Icons } from '$lib/components/icons';
 
 export const ToolId = Schema.Literal(
 	// paint
@@ -10,7 +11,6 @@ export const ToolId = Schema.Literal(
 	'circle_draw',
 	'circle_erase',
 	// tweak
-	// 'details_open',
 	'hyperlane_toggle',
 	'nebula_create',
 	'nebula_delete',
@@ -38,7 +38,7 @@ interface _Tool<
 > {
 	id: Id;
 	name: string;
-	description: string;
+	description?: string;
 	step: Step;
 	action_type: ActionType;
 	default_settings: Settings;
@@ -56,7 +56,6 @@ const freehand_draw: _Tool<
 > = {
 	id: 'freehand_draw',
 	name: 'Draw Freehand',
-	description: 'TODO',
 	step: 'paint',
 	action_type: 'multi_point',
 	snap_to_solar_system: false,
@@ -78,7 +77,6 @@ const freehand_erase: _Tool<
 > = {
 	id: 'freehand_erase',
 	name: 'Erase Freehand',
-	description: 'TODO',
 	step: 'paint',
 	action_type: 'multi_point',
 	snap_to_solar_system: false,
@@ -100,7 +98,6 @@ const circle_draw: _Tool<
 > = {
 	id: 'circle_draw',
 	name: 'Draw Circle',
-	description: 'TODO',
 	step: 'paint',
 	action_type: 'double_point',
 	snap_to_solar_system: false,
@@ -121,7 +118,6 @@ const circle_erase: _Tool<
 > = {
 	id: 'circle_erase',
 	name: 'Erase Circle',
-	description: 'TODO',
 	step: 'paint',
 	action_type: 'double_point',
 	snap_to_solar_system: false,
@@ -135,24 +131,6 @@ const circle_erase: _Tool<
 	},
 };
 
-// const details_open: _Tool<
-// 	'details_open',
-// 	'single_point',
-// 	Record<string, never>
-// > = {
-// 	id: 'details_open',
-// 	name: 'Open Details',
-// 	description: 'TODO',
-// 	step: 'tweak',
-// 	action_type: 'single_point',
-// 	snap_to_solar_system: true,
-// 	render: {
-// 		type: 'none',
-// 		color: 'none',
-// 	},
-// 	default_settings: {},
-// };
-
 const hyperlane_toggle: _Tool<
 	'hyperlane_toggle',
 	'double_point',
@@ -160,7 +138,7 @@ const hyperlane_toggle: _Tool<
 > = {
 	id: 'hyperlane_toggle',
 	name: 'Toggle Hyperlane',
-	description: 'TODO',
+	description: 'Connect/disconnect 2 systems with a hyperlane.',
 	step: 'tweak',
 	action_type: 'double_point',
 	snap_to_solar_system: true,
@@ -178,7 +156,8 @@ const nebula_create: _Tool<
 > = {
 	id: 'nebula_create',
 	name: 'Create Nebula',
-	description: 'TODO',
+	description:
+		'Create a nebula. A non-circular nebula can be created by overlapping multiple circles.',
 	step: 'tweak',
 	action_type: 'double_point',
 	snap_to_solar_system: false,
@@ -196,7 +175,8 @@ const nebula_delete: _Tool<
 > = {
 	id: 'nebula_delete',
 	name: 'Delete Nebula',
-	description: 'TODO',
+	description:
+		'Delete a nebula. If there are overlapping nebulas, only the smallest is deleted.',
 	step: 'tweak',
 	action_type: 'single_point',
 	snap_to_solar_system: false,
@@ -214,7 +194,8 @@ const solar_system_create: _Tool<
 > = {
 	id: 'solar_system_create',
 	name: 'Create Solar System',
-	description: 'TODO',
+	description:
+		'Create a solar system. Hyperlanes need to be created or generated separated.',
 	step: 'tweak',
 	action_type: 'single_point',
 	snap_to_solar_system: false,
@@ -232,7 +213,8 @@ const solar_system_delete: _Tool<
 > = {
 	id: 'solar_system_delete',
 	name: 'Delete Solar System',
-	description: 'TODO',
+	description:
+		'Delete the closest solar system and any connected hyperlanes or wormholes.',
 	step: 'tweak',
 	action_type: 'single_point',
 	snap_to_solar_system: true,
@@ -250,7 +232,8 @@ const spawn_preferred_toggle: _Tool<
 > = {
 	id: 'spawn_preferred_toggle',
 	name: 'Toggle Preferred Spawn',
-	description: 'TODO',
+	description:
+		'Mark/unmark preferred spawn. These are used first (ie by the player; unreliable in multiplayer).',
 	step: 'tweak',
 	action_type: 'single_point',
 	snap_to_solar_system: true,
@@ -268,7 +251,8 @@ const spawn_toggle: _Tool<
 > = {
 	id: 'spawn_toggle',
 	name: 'Toggle Spawn',
-	description: 'TODO',
+	description:
+		'Mark/unmark spawn. Only "normal" empires use these (not Fallen Empires or Marauders).',
 	step: 'tweak',
 	action_type: 'single_point',
 	snap_to_solar_system: true,
@@ -286,7 +270,8 @@ const wormhole_toggle: _Tool<
 > = {
 	id: 'wormhole_toggle',
 	name: 'Toggle Wormhole',
-	description: 'TODO',
+	description:
+		'Connect/disconnect 2 systems with a wormhole. Each system can have only 1 wormhole.',
 	step: 'tweak',
 	action_type: 'double_point',
 	snap_to_solar_system: true,
@@ -303,13 +288,11 @@ export type ToolActionTypePayload = {
 	double_point: [Coordinate, Coordinate];
 };
 
-// the order of tools here determines their order in the UI
 export const tools = {
 	freehand_draw,
 	freehand_erase,
 	circle_draw,
 	circle_erase,
-	// details_open,
 	solar_system_create,
 	solar_system_delete,
 	spawn_toggle,
@@ -328,3 +311,63 @@ export const tools = {
 >;
 
 export type Tool = (typeof tools)[keyof typeof tools];
+
+export interface ToolPair {
+	id: string;
+	name: string;
+	step: Step;
+	primary: Tool;
+	secondary: Tool;
+	icon: keyof typeof Icons;
+}
+
+export const tool_pairs: ToolPair[] = [
+	{
+		id: 'freehand',
+		name: 'Freehand',
+		step: 'paint',
+		primary: tools.freehand_draw,
+		secondary: tools.freehand_erase,
+		icon: 'LineSquiggle',
+	},
+	{
+		id: 'circle',
+		name: 'Circle',
+		step: 'paint',
+		primary: tools.circle_draw,
+		secondary: tools.circle_erase,
+		icon: 'Circle',
+	},
+	{
+		id: 'solar-system',
+		name: 'Create/Delete Solar System',
+		step: 'tweak',
+		primary: tools.solar_system_create,
+		secondary: tools.solar_system_delete,
+		icon: 'Sparkle',
+	},
+	{
+		id: 'hyperlane',
+		name: 'Toggle Hyperlane/Wormhole',
+		step: 'tweak',
+		primary: tools.hyperlane_toggle,
+		secondary: tools.wormhole_toggle,
+		icon: 'Waypoints',
+	},
+	{
+		id: 'spawn',
+		name: 'Toggle Spawn',
+		step: 'tweak',
+		primary: tools.spawn_toggle,
+		secondary: tools.spawn_preferred_toggle,
+		icon: 'MapPin',
+	},
+	{
+		id: 'nebula',
+		name: 'Create/Delete Nebula',
+		step: 'tweak',
+		primary: tools.nebula_create,
+		secondary: tools.nebula_delete,
+		icon: 'Cloud',
+	},
+];

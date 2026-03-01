@@ -85,8 +85,8 @@
 	<Menu>
 		<Menu.Trigger class="btn">Project</Menu.Trigger>
 		<Portal>
-			<Menu.Positioner>
-				<Menu.Content class="bg-surface-100-900">
+			<Menu.Positioner class="z-10!">
+				<Menu.Content class="bg-surface-100-900 border-surface-300-700">
 					{@render menu_item_command(
 						'new',
 						'New...',
@@ -102,6 +102,7 @@
 								throw new Error('menu selection is missing in projects');
 							editor().open_project(listing);
 						}}
+						positioning={{ offset: { mainAxis: 8, crossAxis: -8 } }}
 					>
 						<Menu.TriggerItem value="open">
 							<Menu.ItemText>Open</Menu.ItemText>
@@ -109,8 +110,10 @@
 								<ChevronRightIcon class="size-4" />
 							</Menu.ItemIndicator>
 							<Portal>
-								<Menu.Positioner>
-									<Menu.Content class="bg-surface-100-900">
+								<Menu.Positioner class="z-10!">
+									<Menu.Content
+										class="bg-surface-100-900 border-surface-300-700"
+									>
 										{#each editor().projects as project (project.name)}
 											<Menu.Item value={project.name}>
 												<Menu.ItemText>{project.name}</Menu.ItemText>
@@ -121,9 +124,11 @@
 							</Portal>
 						</Menu.TriggerItem>
 					</Menu>
-					<Menu.Separator />
+					<Menu.Separator class="border-surface-300-700" />
 					<Menu.ItemGroup>
-						<Menu.ItemGroupLabel>{editor().project.name}</Menu.ItemGroupLabel>
+						<Menu.ItemGroupLabel class="text-surface-800-200">
+							{editor().project.name}
+						</Menu.ItemGroupLabel>
 						{@render menu_item_command(
 							'rename',
 							'Rename...',
@@ -144,8 +149,8 @@
 	<Menu onSelect={on_edit_menu_select}>
 		<Menu.Trigger class="btn">Edit</Menu.Trigger>
 		<Portal>
-			<Menu.Positioner>
-				<Menu.Content class="bg-surface-100-900">
+			<Menu.Positioner class="z-10!">
+				<Menu.Content class="bg-surface-100-900 border-surface-300-700">
 					<Menu.Item value="undo" disabled={!editor().can_undo}>
 						<Menu.ItemText>Undo</Menu.ItemText>
 						<kbd class="bg-surface-200-800 rounded-base p-1">ctrl+z</kbd>
@@ -154,7 +159,7 @@
 						<Menu.ItemText>Redo</Menu.ItemText>
 						<kbd class="bg-surface-200-800 rounded-base p-1">ctrl+y</kbd>
 					</Menu.Item>
-					<Menu.Separator />
+					<Menu.Separator class="border-surface-300-700" />
 					{@render menu_item_command(
 						'upload',
 						'Upload Image...',
@@ -171,23 +176,25 @@
 	<Menu>
 		<Menu.Trigger class="btn">View</Menu.Trigger>
 		<Portal>
-			<Menu.Positioner>
-				<Menu.Content class="bg-surface-100-900">
+			<Menu.Positioner class="z-10!">
+				<Menu.Content class="bg-surface-100-900 border-surface-300-700">
 					{@render menu_item_command(
 						'reset',
 						'Reset Camera',
 						CUSTOM_COMMAND.reset_zoom,
 						ID.canvas,
 					)}
-					<Menu>
+					<Menu positioning={{ offset: { mainAxis: 8, crossAxis: -8 } }}>
 						<Menu.TriggerItem value="set_zoom">
 							<Menu.ItemText>Set Zoom</Menu.ItemText>
 							<Menu.ItemIndicator>
 								<ChevronRightIcon class="size-4" />
 							</Menu.ItemIndicator>
 							<Portal>
-								<Menu.Positioner>
-									<Menu.Content class="bg-surface-100-900">
+								<Menu.Positioner class="z-10!">
+									<Menu.Content
+										class="bg-surface-100-900 border-surface-300-700"
+									>
 										{@render menu_item_command(
 											'50%',
 											'50%',
@@ -235,13 +242,13 @@
 							</Portal>
 						</Menu.TriggerItem>
 					</Menu>
-					<Menu.Separator />
+					<Menu.Separator class="border-surface-300-700" />
 					<Menu.OptionItem
 						type="checkbox"
 						value="show_center_mark"
 						checked={editor().view_settings.show_center_mark}
 						onCheckedChange={(checked) => {
-							editor().update_view_setting('show_center_mark', checked);
+							editor().update_view_settings({ show_center_mark: checked });
 						}}
 					>
 						<Menu.ItemText>Show Center Mark</Menu.ItemText>
@@ -254,7 +261,7 @@
 						value="show_map_limit"
 						checked={editor().view_settings.show_map_limit}
 						onCheckedChange={(checked) => {
-							editor().update_view_setting('show_map_limit', checked);
+							editor().update_view_settings({ show_map_limit: checked });
 						}}
 					>
 						<Menu.ItemText>Show Map Limit</Menu.ItemText>
@@ -273,7 +280,7 @@
 						value="show_l_cluster"
 						checked={editor().view_settings.show_l_cluster}
 						onCheckedChange={(checked) => {
-							editor().update_view_setting('show_l_cluster', checked);
+							editor().update_view_settings({ show_l_cluster: checked });
 						}}
 					>
 						<Menu.ItemText>Show L-Cluster</Menu.ItemText>
@@ -299,10 +306,10 @@
 	<Menu>
 		<Menu.Trigger class="btn">Community</Menu.Trigger>
 		<Portal>
-			<Menu.Positioner>
-				<Menu.Content class="bg-surface-100-900">
+			<Menu.Positioner class="z-10!">
+				<Menu.Content class="bg-surface-100-900 border-surface-300-700">
 					<Menu.ItemGroup>
-						<Menu.ItemGroupLabel>
+						<Menu.ItemGroupLabel class="text-surface-800-200">
 							Get Help and Give Suggestions
 						</Menu.ItemGroupLabel>
 						{@render menu_item_link(
@@ -321,9 +328,11 @@
 							'https://github.com/oatmealproblem/paint-a-galaxy/issues',
 						)}
 					</Menu.ItemGroup>
-					<Menu.Separator />
+					<Menu.Separator class="border-surface-300-700" />
 					<Menu.ItemGroup>
-						<Menu.ItemGroupLabel>Support Me</Menu.ItemGroupLabel>
+						<Menu.ItemGroupLabel class="text-surface-800-200">
+							Support Me
+						</Menu.ItemGroupLabel>
 						{@render menu_item_link(
 							'github_sponsors',
 							'Github Sponsors',
